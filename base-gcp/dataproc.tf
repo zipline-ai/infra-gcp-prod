@@ -108,8 +108,16 @@ resource "google_dataproc_autoscaling_policy" "zipline_autoscaling_policy" {
   policy_id = "zipline-${lower(var.customer_name)}-autoscaling-policy"
 
   worker_config {
-    min_instances = 2
-    max_instances = 16
+    min_instances = var.dataproc_autoscaling.primary_min_instances
+    max_instances = var.dataproc_autoscaling.primary_max_instances
+  }
+
+  dynamic "secondary_worker_config" {
+    for_each = var.dataproc_autoscaling.secondary_max_instances > 0 ? [1] : []
+    content {
+      min_instances = 0
+      max_instances = var.dataproc_autoscaling.secondary_max_instances
+    }
   }
 
   basic_algorithm {
