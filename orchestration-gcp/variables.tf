@@ -196,3 +196,19 @@ variable "fetcher_access_members" {
   description = "List of users/groups who can access the fetcher service (e.g., user:alice@example.com, group:data-team@example.com"
   default     = []
 }
+
+variable "idle_between_runs" {
+  description = <<-EOT
+    For a stack that only serves scheduled test runs. Cloud Run services scale to zero when
+    idle, and a CI job can stop the Cloud SQL instance between runs (activation_policy is
+    left to that job). Defaults keep today's always-on stack.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "cloud_sql_tier" {
+  description = "Machine tier of the orchestration Cloud SQL instance."
+  type        = string
+  default     = "db-custom-8-30720"
+}

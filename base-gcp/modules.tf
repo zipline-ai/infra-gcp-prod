@@ -32,6 +32,9 @@ module "orchestration" {
   deploy_fetcher         = var.deploy_fetcher
   fetcher_access_members = var.fetcher_access_members
 
+  idle_between_runs = var.idle_between_runs
+  cloud_sql_tier    = var.cloud_sql_tier
+
   read_only_ui = var.read_only_ui
 
   eval_impersonation_users = var.eval_impersonation_users
