@@ -122,6 +122,21 @@ variable "setup_dataproc_cluster" {
   default     = false
 }
 
+variable "dataproc_autoscaling" {
+  description = <<-EOT
+    Worker bounds for the static Dataproc cluster's autoscaling policy. Dataproc always keeps
+    at least 2 primary workers. Secondary workers are preemptible and are added only when
+    secondary_max_instances > 0, so a cluster can hold a small fixed primary pool and burst
+    onto secondary workers.
+  EOT
+  type = object({
+    primary_min_instances   = optional(number, 2)
+    primary_max_instances   = optional(number, 16)
+    secondary_max_instances = optional(number, 0)
+  })
+  default = {}
+}
+
 variable "create_dataproc_sa" {
   description = "Whether to create or import the dataproc service account"
   type        = bool
@@ -234,4 +249,20 @@ variable "fetcher_access_members" {
   type        = set(string)
   description = "List of users/groups who can access the fetcher service (e.g., user:alice@example.com, group:data-team@example.com"
   default     = []
+}
+
+variable "idle_between_runs" {
+  description = <<-EOT
+    For a stack that only serves scheduled test runs. Cloud Run services scale to zero when
+    idle, and a CI job can stop the Cloud SQL instance between runs (activation_policy is
+    left to that job). Defaults keep today's always-on stack.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "cloud_sql_tier" {
+  description = "Machine tier of the orchestration Cloud SQL instance."
+  type        = string
+  default     = "db-custom-8-30720"
 }

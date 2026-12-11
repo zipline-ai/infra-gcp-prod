@@ -1,3 +1,8 @@
+locals {
+  # 0 lets an idle test stack scale to zero; services start on the first request.
+  cloud_run_min_instances = var.idle_between_runs ? 0 : 1
+}
+
 # Google Artifact Registry - Remote Repository for Docker Hub
 resource "google_project_service" "artifact_registry" {
   project = var.project_id
@@ -447,13 +452,13 @@ resource "google_cloud_run_v2_service" "orchestration" {
     }
 
     scaling {
-      min_instance_count = 1
+      min_instance_count = local.cloud_run_min_instances
       max_instance_count = 1
     }
     service_account = google_service_account.orchestration_service_account.email
   }
   scaling {
-    min_instance_count = 1
+    min_instance_count = local.cloud_run_min_instances
     max_instance_count = 1
   }
 
@@ -1035,7 +1040,7 @@ resource "google_cloud_run_v2_service" "chronon_eval" {
     }
 
     scaling {
-      min_instance_count = 1
+      min_instance_count = local.cloud_run_min_instances
       max_instance_count = 3
     }
   }
@@ -1229,7 +1234,7 @@ resource "google_cloud_run_v2_service" "chronon_fetcher" {
     }
 
     scaling {
-      min_instance_count = 1
+      min_instance_count = local.cloud_run_min_instances
       max_instance_count = 5
     }
   }

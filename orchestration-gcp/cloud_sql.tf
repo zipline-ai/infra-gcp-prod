@@ -43,7 +43,7 @@ resource "google_sql_database_instance" "orchestration_instance" {
   name             = "${var.name_prefix}-zipline-orch-instance"
   region           = var.region
   settings {
-    tier    = "db-custom-8-30720"
+    tier    = var.cloud_sql_tier
     edition = "ENTERPRISE"
 
     ip_configuration {
@@ -65,7 +65,10 @@ resource "google_sql_database_instance" "orchestration_instance" {
   lifecycle {
     prevent_destroy = true
     ignore_changes = [
-      settings[0].ip_configuration[0]
+      settings[0].ip_configuration[0],
+      # An idle_between_runs stack's CI job starts and stops the instance; applies must not
+      # undo that. Nothing else sets the policy, so ignoring it changes no other stack.
+      settings[0].activation_policy,
     ]
   }
   timeouts {

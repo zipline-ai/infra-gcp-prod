@@ -25,6 +25,9 @@ module "base_setup" {
   eval_impersonation_users    = var.eval_impersonation_users
   read_only_ui                = var.read_only_ui
   setup_dataproc_cluster      = var.setup_dataproc_cluster
+  dataproc_autoscaling        = var.dataproc_autoscaling
+  idle_between_runs           = var.idle_between_runs
+  cloud_sql_tier              = var.cloud_sql_tier
   deploy_fetcher              = var.deploy_fetcher
   fetcher_access_members      = var.fetcher_access_members
   create_dataproc_sa          = var.create_dataproc_sa
