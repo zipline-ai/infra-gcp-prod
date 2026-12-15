@@ -1,4 +1,4 @@
-name: Apply TF To Canary and CI and Demo
+name: Apply TF To Canary and Demo
 on:
   push:
     branches:
@@ -30,40 +30,6 @@ jobs:
       - name: Pull Canary Config
         working-directory: zipline-gcp
         run: bash pull_canary_config.sh
-
-      - name: Tofu Init
-        working-directory: zipline-gcp
-        run: tofu init
-
-      - name: Tofu Apply
-        working-directory: zipline-gcp
-        run: tofu apply -auto-approve
-
-  apply-ci:
-    runs-on: ubuntu-latest
-
-    permissions:
-      id-token: write
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Configure GCP Credentials for Canary Project
-        uses: google-github-actions/auth@v2
-        with:
-          project_id: ${{secrets.GCP_CANARY_PROJECT_ID}}
-          workload_identity_provider: projects/${{secrets.GCP_CANARY_PROJECT_NUMBER}}/locations/global/workloadIdentityPools/github-actions/providers/github
-          service_account: github-actions@${{secrets.GCP_CANARY_PROJECT_ID}}.iam.gserviceaccount.com
-
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - uses: opentofu/setup-opentofu@v1
-
-      - name: Pull CI Config
-        working-directory: zipline-gcp
-        run: bash pull_ci_config.sh
 
       - name: Tofu Init
         working-directory: zipline-gcp
@@ -109,7 +75,7 @@ jobs:
 
 
   on_fail_notify_slack:
-    needs: [apply-canary, apply-ci, apply-demo]
+    needs: [apply-canary, apply-demo]
     if: failure()
     runs-on: ubuntu-latest
 
@@ -133,7 +99,6 @@ jobs:
       - name: Build notification payload
         env:
           APPLY_CANARY_RESULT: ${{ needs.apply-canary.result }}
-          APPLY_CI_RESULT: ${{ needs.apply-ci.result }}
           APPLY_DEMO_RESULT: ${{ needs.apply-demo.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
@@ -149,7 +114,6 @@ jobs:
           # Map job env vars to human-readable names
           jobs = [
               ('APPLY_CANARY_RESULT', 'Push TF To GCP Canary'),
-              ('APPLY_CI_RESULT', 'Push TF To GCP CI'),
               ('APPLY_DEMO_RESULT', 'Push TF To GCP Demo'),
           ]
 
